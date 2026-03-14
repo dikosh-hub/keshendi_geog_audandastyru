@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <title>PISA: Географиялық аудандастыру тренажері</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #34495e;
+            --accent: #e67e22;
+            --success: #27ae60;
+            --danger: #e74c3c;
+            --bg: #f1f2f6;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background-color: var(--bg);
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        header {
+            background: var(--primary);
+            color: white;
+            padding: 10px 20px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+
+        .main-container {
+            display: flex;
+            flex: 1;
+            padding: 20px;
+            gap: 20px;
+            overflow: hidden;
+        }
+
+        /* КАРТА БӨЛІМІ */
+        .map-section {
+            flex: 1.2;
+            background: white;
+            padding: 15px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .map-wrapper {
+            position: relative;
+            display: inline-block;
+            margin-top: 10px;
+            border: 3px solid #ddd;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        #map-img {
+            max-width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .hotspot {
+            position: absolute;
+            background: rgba(230, 126, 34, 0.1);
+            border: 1px dashed rgba(230, 126, 34, 0.5);
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .hotspot:hover {
+            background: rgba(230, 126, 34, 0.4);
+        }
+
+        /* ТАПСЫРМАЛАР БӨЛІМІ */
+        .task-section {
+            flex: 1;
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            overflow-y: auto;
+        }
+
+        .mode-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            background: #dcdde1;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .tab-btn.active {
+            background: var(--accent);
+            color: white;
+        }
+
+        .context-box {
+            background: #e1f5fe;
+            padding: 15px;
+            border-left: 5px solid #03a9f4;
+            margin-bottom: 20px;
+            font-size: 0.9em;
+        }
+
+        .question-block {
+            background: #fff;
+            border: 1px solid #eee;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        /* Тест стилі */
+        .options-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .option-item {
+            padding: 10px;
+            margin: 5px 0;
+            background: #f8f9fa;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .option-item:hover { background: #e9ecef; }
+        .option-item.correct { background: var(--success); color: white; border-color: #219150; }
+        .option-item.wrong { background: var(--danger); color: white; border-color: #c0392b; }
+
+        /* Ашық сұрақ стилі */
+        textarea {
+            width: 100%;
+            height: 60px;
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            box-sizing: border-box;
+        }
+
+        .model-answer {
+            display: none;
+            background: #f1f8e9;
+            padding: 10px;
+            border: 1px dashed #8bc34a;
+            margin-top: 10px;
+            font-size: 0.9em;
+        }
+
+        .btn-check {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .footer {
+            margin-top: 10px;
+            font-weight: bold;
+            color: var(--accent);
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>PISA Тренажер: Кешенді аудандастыру (48-50 тақырып)</h1>
+</header>
+
+<div class="main-container">
+    <div class="map-section">
+        <div class="mode-tabs">
+            <button class="tab-btn" id="btn-phys" onclick="loadTask('phys')">Физикалық</button>
+            <button class="tab-btn" id="btn-cult" onclick="loadTask('cult')">Тарихи-мәдени</button>
+            <button class="tab-btn" id="btn-geo" onclick="loadTask('geo')">Геосаяси</button>
+        </div>
+
+        <div class="map-wrapper">
+            <!-- Карта ретінде кез келген суретті қоюға болады -->
+            <img src="https://geology.com/world/world-map.gif" id="map-img" alt="World Map">
+            
+            <!-- Мөлдір аймақтар (Hotspots) -->
+            <div class="hotspot" style="top:20%; left:15%; width:15%; height:25%;" title="Солтүстік Америка" onclick="mapClick('NA')"></div>
+            <div class="hotspot" style="top:50%; left:25%; width:12%; height:30%;" title="Оңтүстік Америка" onclick="mapClick('SA')"></div>
+            <div class="hotspot" style="top:15%; left:45%; width:10%; height:15%;" title="Еуропа" onclick="mapClick('EU')"></div>
+            <div class="hotspot" style="top:35%; left:44%; width:15%; height:30%;" title="Африка" onclick="mapClick('AF')"></div>
+            <div class="hotspot" style="top:10%; left:55%; width:30%; height:20%;" title="Ресей/Еуразия" onclick="mapClick('RU')"></div>
+            <div class="hotspot" style="top:30%; left:65%; width:20%; height:20%;" title="Орт/Шығыс Азия" onclick="mapClick('AS')"></div>
+            <div class="hotspot" style="top:65%; left:75%; width:15%; height:20%;" title="Аустралия" onclick="mapClick('AU')"></div>
+        </div>
+        <p id="map-msg" class="footer">Аймақты таңдаңыз...</p>
+    </div>
+
+    <div class="task-section" id="task-content">
+        <p style="text-align:center; margin-top:50px; color:#666;">Бастау үшін жоғарыдағы батырмалардың бірін басыңыз.</p>
+    </div>
+</div>
+
+<script>
+    const data = {
+        phys: {
+            context: "Физикалық-географиялық аудандастыру табиғи нысандардың (рельеф, климат, топырақ) ұқсастығына негізделеді.",
+            test: {
+                q: "Сахара физикалық-географиялық ауданында халықтың қоныстануына әсер ететін басты шектеуші фактор қандай?",
+                options: ["Рельефтің биіктігі", "Тұщы судың тапшылығы", "Жиі болатын жер сілкіністері", "Ормандардың тығыздығы"],
+                correct: 1
+            },
+            open: {
+                q: "Амазония (Оңтүстік Америка) физикалық ауданын неліктен 'жаһандық экологиялық реттегіш' деп атайды? 2 себеп келтіріңіз.",
+                answer: "1. Оттегі өндіру (әлемнің өкпесі). 2. Биоалуантүрліліктің ең жоғары шоғырлануы және климатты реттеу."
+            }
+        },
+        cult: {
+            context: "Тарихи-мәдени аудандастыру халықтардың рухани құндылықтарын, дінін және тілін ескереді.",
+            test: {
+                q: "Латын Америкасы мәдени ауданында басым дін мен тіл тобын анықтаңыз:",
+                options: ["Протестантизм және ағылшын тілі", "Ислам және араб тілі", "Католицизм және роман тілдері", "Буддизм және қытай тілі"],
+                correct: 2
+            },
+            open: {
+                q: "Неліктен Солтүстік Америка (Англо-Америка) мен Латын Америкасы екі бөлек мәдени ауданға бөлінеді? (Тарихи тұрғыдан түсіндіріңіз).",
+                answer: "Отарлау ерекшелігіне байланысты: Солтүстікті негізінен ағылшындар мен француздар, ал Оңтүстікті испандар мен португалдар отарлап, өзіндік мәдениетін қалыптастырды."
+            }
+        },
+        geo: {
+            context: "Геосаяси аудандастыру елдердің әлемдік саясаттағы ықпалын және стратегиялық орындарын зерттейді.",
+            test: {
+                q: "Х. Маккиндер теориясы бойынша 'Хартленд' (дүниежүзінің жүрегі) қай аймақта орналасқан?",
+                options: ["Батыс Еуропа", "Орталық Еуразия", "Солтүстік Америка", "Оңтүстік-Шығыс Азия"],
+                correct: 1
+            },
+            open: {
+                q: "Суэц каналы немесе Панама каналы сияқты нысандардың геосаяси маңызын 3 аргументпен дәлелдеңіз.",
+                answer: "1. Әлемдік сауда жолдарын қысқарту. 2. Стратегиялық әскери бақылау мүмкіндігі. 3. Аймақтық мемлекеттердің экономикалық кіріс көзі."
+            }
+        }
+    };
+
+    function loadTask(mode) {
+        // Батырмаларды белсендіру
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById('btn-' + mode).classList.add('active');
+
+        const task = data[mode];
+        let html = `
+            <div class="context-box"><b>Мәтін (Контекст):</b> ${task.context}</div>
+            
+            <div class="question-block">
+                <p><b>1-тапсырма (Тест):</b> ${task.test.q}</p>
+                <div class="options-list">
+                    ${task.test.options.map((opt, i) => `
+                        <div class="option-item" onclick="checkTest(this, ${i}, ${task.test.correct})">${opt}</div>
+                    `).join('')}
+                </div>
+                <div id="test-feedback" style="margin-top:10px; font-weight:bold;"></div>
+            </div>
+
+            <div class="question-block">
+                <p><b>2-тапсырма (Ашық сұрақ):</b> ${task.open.q}</p>
+                <textarea id="open-input" placeholder="Өз жауабыңызды жазыңыз..."></textarea>
+                <button class="btn-check" onclick="showAnswer()">Жауапты тексеру</button>
+                <div id="model-ans" class="model-answer">
+                    <b>Дұрыс жауаптың үлгісі:</b><br>${task.open.answer}
+                </div>
+            </div>
+        `;
+        document.getElementById('task-content').innerHTML = html;
+        document.getElementById('map-msg').innerText = "Осы тақырыпқа сәйкес аймақты картадан табыңыз.";
+    }
+
+    function checkTest(el, selected, correct) {
+        // Барлық опциялардан класстарды алып тастау
+        const parent = el.parentElement;
+        parent.querySelectorAll('.option-item').forEach(item => {
+            item.classList.remove('correct', 'wrong');
+            item.style.pointerEvents = 'none'; // Қайта басуды шектеу
+        });
+
+        if (selected === correct) {
+            el.classList.add('correct');
+            document.getElementById('test-feedback').innerText = "Дұрыс! Жаррайсың. ✅";
+            document.getElementById('test-feedback').style.color = "var(--success)";
+        } else {
+            el.classList.add('wrong');
+            parent.children[correct].classList.add('correct');
+            document.getElementById('test-feedback').innerText = "Қате. Дұрыс жауап белгіленді. ❌";
+            document.getElementById('test-feedback').style.color = "var(--danger)";
+        }
+    }
+
+    function showAnswer() {
+        const input = document.getElementById('open-input').value;
+        if (input.length < 5) {
+            alert("Алдымен өз жауабыңызды толығырақ жазыңыз!");
+            return;
+        }
+        document.getElementById('model-ans').style.display = 'block';
+    }
+
+    function mapClick(id) {
+        const names = {
+            NA: "Солтүстік Америка (Англо-Америка)",
+            SA: "Оңтүстік Америка (Латын Америкасы, Амазония)",
+            EU: "Еуропа (Батыс өркениеті)",
+            AF: "Африка (Сахара ауданы)",
+            RU: "Ресей/Еуразия (Хартленд аймағы)",
+            AS: "Азия (Ислам және Шығыс өркениеттері)",
+            AU: "Аустралия"
+        };
+        document.getElementById('map-msg').innerText = "Таңдалған нысан: " + names[id];
+    }
+</script>
+
+</body>
+</html>
